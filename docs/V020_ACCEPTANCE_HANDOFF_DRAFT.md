@@ -47,3 +47,8 @@ No automatic start/stop or work-rest schedules, no diagnosis/medical profile, no
 ## Internal automated QA final disposition — Nov 22, 2026
 
 [GitHub Actions run #45095643062](https://github.com/SkyFireEHSMining-dev/skyfire-safety-library/actions/runs/45095643062): numeric **SUCCESS**, browser **SUCCESS** (including existing v0.19 PDF.js regression), same-origin v0.19→v0.20 upgrade **SUCCESS**. The tested head was `e429a9f25f75d20f608e799ded005e6024085d85`; later documentation-only changes do not alter the tested application code. Automated QA is not a substitute for physical owner acceptance or proof of production availability.
+
+
+## Recovery and additional acceptance gate — December 4, 2026
+
+The November 22 automated PASS applies to the previously tested head only. Recovery identified a floating-point WBGT classification error at the exact clothing-adjusted threshold (71.6°F, heavy, unacclimatized, polyolefin) and an incorrect Heat Index approximation note when the NWS algorithm selection differed from ambient-temperature-only logic. The development correction adds full just-below/exact/just-above cases in both units and browser regression checks. The November 28 production branding commit `d1794bed908ff38a247496b53529d51b5d55b500` (Regulations Home Screen name and amber phoenix) is incorporated in the development branch, its assets included in the offline shell and the simulated upgrade baseline updated. Fresh CI and physical acceptance remain required; no production release authorized. A distinct QA repository path on the same GitHub Pages origin alone is not isolation: a QA preview must use a distinct origin or explicitly verified storage and cache namespace isolation before owner use.

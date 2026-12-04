@@ -61,7 +61,7 @@ const oldCache="skyfire-quality-cache-v43",newCache="skyfire-quality-cache-v44";
   assert.equal(stored.bookmarks,bookmarks,"Bookmarks lost in cache upgrade");
   assert.equal(stored.inspection,inspection,"Inspection state lost in cache upgrade");
   await page.waitForFunction(async()=>{
-    const assets=["./heat-stress-v20.js","./heat-stress-v20.css","./pdf-preview-v19.js","./docs/MSHA-form-5000-23.pdf"];
+    const assets=["./heat-stress-v20.js","./heat-stress-v20.css","./pdf-preview-v19.js","./docs/MSHA-form-5000-23.pdf","./Icons/family-home/regulations-amber-180.png","./Icons/family-home/regulations-amber-192.png","./Icons/family-home/regulations-amber-512.png"];
     const result=await Promise.all(assets.map(path=>caches.match(path,{ignoreSearch:true})));
     return result.every(r=>r?.ok);
   },null,{timeout:90000});

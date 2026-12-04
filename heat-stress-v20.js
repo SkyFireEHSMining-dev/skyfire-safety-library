@@ -12,10 +12,14 @@ const LIMITS = Object.freeze({
 const CLOTHING = Object.freeze({work:0,cloth:0,sms:0.5,polyolefin:1,double:3,vapor:11});
 const fToC=f=>(f-32)*5/9, cToF=c=>c*9/5+32;
 const round=v=>(Math.round((v+Number.EPSILON)*10)/10).toFixed(1);
+// Share the NWS initial estimate between the calculation and its explanation.
+function initialHeatIndexF(t,rh){
+ const simple=.5*(t+61+(t-68)*1.2+rh*.094);
+ return (simple+t)/2;
+}
 function heatIndexF(t,rh){
  if(!Number.isFinite(t)||!Number.isFinite(rh)||rh<0||rh>100)throw RangeError("Use a numeric temperature and humidity from 0% to 100%.");
- const simple=.5*(t+61+(t-68)*1.2+rh*.094);
- let result=(simple+t)/2;
+ let result=initialHeatIndexF(t,rh);
  if(result<80)return result;
  result=-42.379+2.04901523*t+10.14333127*rh-.22475541*t*rh-.00683783*t*t-.05481717*rh*rh+.00122874*t*t*rh+.00085282*t*rh*rh-.00000199*t*t*rh*rh;
  if(rh<13&&t>=80&&t<=112)result-=((13-rh)/4)*Math.sqrt((17-Math.abs(t-95))/17);
@@ -37,10 +41,13 @@ function assessWBGT(value,unit,work,accl,clothes){
  if(!Object.hasOwn(CLOTHING,clothes))throw RangeError("Unlisted PPE has no approved factor in this table; seek site/IH review.");
  const measuredC=unit==="F"?fToC(value):value;
  const adjustmentC=CLOTHING[clothes], effectiveC=measuredC+adjustmentC, limitC=LIMITS[work][accl];
- return {measuredC,adjustmentC,effectiveC,limitC,atOrAbove:effectiveC>=limitC,deltaC:effectiveC-limitC,
+ // Absorb only floating-point conversion noise at the mathematical boundary.
+ const deltaC=effectiveC-limitC;
+ const atOrAbove=deltaC>=-1e-9;
+ return {measuredC,adjustmentC,effectiveC,limitC,atOrAbove,deltaC,
   label:accl==="unacclimatized"?"Recommended Action Limit (unacclimatized)":"Recommended Threshold Limit Value (acclimatized)"};
 }
-const publicAPI=Object.freeze({heatIndexF,bandFor,assessWBGT,fToC,cToF,LIMITS,CLOTHING});
+const publicAPI=Object.freeze({heatIndexF,initialHeatIndexF,bandFor,assessWBGT,fToC,cToF,LIMITS,CLOTHING});
 if(typeof module!=="undefined"&&module.exports)module.exports=publicAPI;
 if(typeof document==="undefined")return;
 function el(id){return document.getElementById(id)}
@@ -86,7 +93,7 @@ function indexSubmit(event){
   ];
   if(["heavy","veryHeavy"].includes(el("heatIndexWorkload").value))notes.push("Heavy physical work adds metabolic heat; prefer measured WBGT.");
   if(contexts.length)notes.push("Selected conditions: "+contexts.join(", ")+". Consult onsite WBGT assessment.");
-  if(t<80)notes.push("NWS low-end approximation was used; a low band does not establish safe conditions.");
+  if(initialHeatIndexF(t,rh)<80)notes.push("NWS low-end approximation was used; a low band does not establish safe conditions.");
   if(t>110||value>136)notes.push("Extreme conditions may exceed the dependable range of typical Heat Index tables.");
   el("heatIndexValue").textContent=round(unit==="C"?fToC(value):value)+"°"+unit;
   el("heatIndexOtherUnit").textContent=round(unit==="C"?value:fToC(value))+"°"+(unit==="C"?"F":"C");
@@ -113,7 +120,7 @@ function wbgtSubmit(event){
   el("heatWbgtLimit").textContent="Source comparison: "+round(limit)+"°"+unit+" — "+result.label;
   el("heatWbgtGuidance").textContent=result.atOrAbove
    ?"At or above the selected recommended screening value. Obtain site-specific assessment and protective measures."
-   :"Below the selected recommended screening value. This is NOT proof that work is safe; apply site-specific controls.";
+   :"Below the selected recommended screening value. This is NOT proof that work is safe; apply site-specific controls."+(round(effective)===round(limit)?" The displayed values match after rounding; consider instrument accuracy and measurement uncertainty.":"");
   el("heatWbgtResult").dataset.level=result.atOrAbove?"high":"caution";
   el("heatWbgtResult").hidden=false;
  }catch(e){error("heatWbgtError",e.message||"Unable to compare WBGT.")}

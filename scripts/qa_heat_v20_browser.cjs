@@ -20,6 +20,12 @@ async function checkCalculations(page){
   const band=await page.locator("#heatIndexBand").innerText();
   if(!value.startsWith("109."))throw Error("Heat index wrong: "+value);
   if(!band.includes("High"))throw Error("Incorrect NIOSH band: "+band);
+  for(const [temp,rh,expected] of [["80","0",true],["79","100",false]]){
+    await page.locator("#heatAirTemperature").fill(temp);
+    await page.locator("#heatHumidity").fill(rh);
+    await page.locator("#heatIndexForm button[type=submit]").click();
+    if((await page.locator("#heatIndexNotes").innerText()).includes("NWS low-end approximation was used")!==expected)throw Error("Wrong Heat Index method label for "+temp+"/"+rh);
+  }
   await page.locator("#heatTabWbgt").click();
   if(!await page.locator("#heatWbgtPanel").isVisible())throw Error("WBGT tab hidden");
   await page.locator("#heatWbgtMeasured").fill("24");
@@ -29,6 +35,18 @@ async function checkCalculations(page){
   const effective=await page.locator("#heatWbgtValue").innerText();
   if(effective!=="27.0°C")throw Error("WBGT/cloth error: "+effective);
   if(!(await page.locator("#heatWbgtGuidance").innerText()).includes("At or above"))throw Error("No action advice");
+  // Exact-boundary case originally misclassified after Fahrenheit conversion.
+  await page.locator("#heatWbgtAcclimatization").selectOption("unacclimatized");
+  await page.locator("#heatWbgtClothing").selectOption("polyolefin");
+  for(const [unit,cases] of [["C",[["21.9",false],["22",true],["22.1",true]]],["F",[["71.5",false],["71.6",true],["71.7",true]]]]){
+    await page.locator("#heatWbgtUnit").selectOption(unit);
+    for(const [reading,expected] of cases){
+      await page.locator("#heatWbgtMeasured").fill(reading);
+      await page.locator("#heatWbgtForm button[type=submit]").click();
+      const guidance=await page.locator("#heatWbgtGuidance").innerText();
+      if(!guidance.startsWith(expected?"At or above":"Below"))throw Error("Wrong WBGT boundary guidance "+unit+"/"+reading+": "+guidance);
+    }
+  }
   await page.locator("#heatWbgtClothing").selectOption("other");
   await page.locator("#heatWbgtForm button[type=submit]").click();
   if(!await page.locator("#heatWbgtError").isVisible())throw Error("Unlisted PPE not blocked");

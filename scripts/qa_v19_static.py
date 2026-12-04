@@ -13,7 +13,13 @@ manifest = json.loads((root / "manifest.json").read_text(encoding="utf-8"))
 app = (root / "app.js").read_text(encoding="utf-8")
 
 assert manifest["name"] == "SkyFire Safety", manifest["name"]
-assert manifest["short_name"] == "SkyFire Safety", manifest["short_name"]
+assert manifest["short_name"] == "Regulations", manifest["short_name"]
+assert '<meta name="apple-mobile-web-app-title" content="Regulations">' in index
+assert 'href="Icons/family-home/regulations-amber-180.png"' in index
+assert {icon["src"] for icon in manifest["icons"]} == {"Icons/family-home/regulations-amber-192.png", "Icons/family-home/regulations-amber-512.png"}
+for size in (180, 192, 512):
+    path = f"Icons/family-home/regulations-amber-{size}.png"
+    assert (root / path).is_file() and path in worker, path
 assert manifest["scope"] == "./" and manifest["start_url"] == "./index.html"
 assert "<title>SkyFire Safety</title>" in index
 assert "<h1>SkyFire Safety</h1>" in index

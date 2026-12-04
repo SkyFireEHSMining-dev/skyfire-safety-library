@@ -62,7 +62,7 @@ jobs:
       - name: Build two local same-origin snapshots and test production v0.19 upgrade
         run: |
           mkdir -p /tmp/skyfire-v20-upgrade/v019 /tmp/skyfire-v20-upgrade/draft
-          git archive 4d653ec3daadce706532161484142761bc34d041 | tar -x -C /tmp/skyfire-v20-upgrade/v019
+          git archive d1794bed908ff38a247496b53529d51b5d55b500 | tar -x -C /tmp/skyfire-v20-upgrade/v019
           git archive HEAD | tar -x -C /tmp/skyfire-v20-upgrade/draft
           cd /tmp/skyfire-v20-upgrade
           ln -s v019 live

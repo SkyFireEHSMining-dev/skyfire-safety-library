@@ -1,6 +1,6 @@
-const SHELL_CACHE_NAME = "skyfire-preview-v017-shell-v45";
+const SHELL_CACHE_NAME = "skyfire-preview-v017-shell-v46";
 const DATA_CACHE_NAME = "skyfire-preview-v017-regdata-v2";
-const CACHE_VERSION = "quality-v45";
+const CACHE_VERSION = "qa-v020-v46";
 
 const SHELL_CACHE = [
   "./",
@@ -8,6 +8,8 @@ const SHELL_CACHE = [
   `./styles.css?v=${CACHE_VERSION}`,
   `./pdf-preview-v19.css?v=${CACHE_VERSION}`,
   `./pdf-preview-v19.js?v=${CACHE_VERSION}`,
+  `./heat-stress-v20.js?v=${CACHE_VERSION}`,
+  `./heat-stress-v20.css?v=${CACHE_VERSION}`,
   `./vendor/pdfjs/pdf.mjs?v=${CACHE_VERSION}`,
   `./vendor/pdfjs/pdf.worker.mjs?v=${CACHE_VERSION}`,
   "./feedback.css",
@@ -57,6 +59,9 @@ const SHELL_CACHE = [
   "./Data/mine-act/source-meta.json",
   "./Icons/icon-192.png",
   "./Icons/icon-512.png",
+  "./Icons/family-home/regulations-amber-180.png",
+  "./Icons/family-home/regulations-amber-192.png",
+  "./Icons/family-home/regulations-amber-512.png",
   "./Icons/lynx-logo.png",
   "./Icons/mss-logo.png",
   "./Icons/skyfire-logo.jpg",
@@ -117,6 +122,7 @@ self.addEventListener("activate", event => {
 
       const clients = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
       for (const client of clients) {
+        if (!client.url.startsWith(self.registration.scope)) continue;
         client.postMessage({
           type: "SW_UPDATED",
           cacheName: SHELL_CACHE_NAME
@@ -133,7 +139,7 @@ self.addEventListener("fetch", event => {
 
   const url = new URL(request.url);
 
-  if (url.origin !== self.location.origin) return;
+  if (url.origin !== self.location.origin || !url.href.startsWith(self.registration.scope)) return;
 
   const isNavigation = request.mode === "navigate";
   const isShellAsset =
@@ -178,6 +184,8 @@ self.addEventListener("fetch", event => {
     url.pathname.endsWith("/enforcement-resources.js") ||
     url.pathname.endsWith("/pdf-preview-v19.css") ||
     url.pathname.endsWith("/pdf-preview-v19.js") ||
+    url.pathname.endsWith("/heat-stress-v20.js") ||
+    url.pathname.endsWith("/heat-stress-v20.css") ||
     url.pathname.endsWith("/vendor/pdfjs/pdf.mjs") ||
     url.pathname.endsWith("/vendor/pdfjs/pdf.worker.mjs") ||
     url.pathname.endsWith("/manifest.json") ||

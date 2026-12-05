@@ -1,12 +1,13 @@
 {
-  "releaseCandidate": "SkyFire Safety v0.19",
+  "releaseCandidate": "SkyFire Safety v0.20",
   "status": "TEST ONLY — NOT PRODUCTION",
-  "sourceBranch": "v0.19/field-reliability-forms",
-  "sourceCommit": "1efc89af844638a38fc986e08515f140923ee0fc",
+  "sourceBranch": "v0.20/occupational-heat-stress",
+  "sourceCommit": "55c16d992cddb8afa1be9a95c296ac86f14ecc9c",
   "qaStableHomeScreenPath": "/skyfire-safety-library/release-candidate/v017/",
   "offlineSources": "GPO eCFR Titles 29 and 30; see Data/ecfr-source-provenance-v18.json",
   "storageKeyNamespace": "skyfire_qa_v18_",
   "productionApp": "v0.19 Beta — released November 21, 2026 Pacific",
-  "qaNotes": "Separate persistent TEST ONLY app; public v0.19 now released and verified. Physical iPad remains untested; interactive/XFA fields and printing require original PDF handoff. Test bookmarks remain isolated.",
-  "releasedProductionCommit": "ad6a636d9f6af9bdc1a49b1cc93c4e4864ecdb5e"
+  "productionBaseline": "d1794bed908ff38a247496b53529d51b5d55b500",
+  "sourceCI": "47431063605",
+  "qaNotes": "QA-only preview; physical acceptance pending. Production root unchanged. Existing QA data/cache namespaces retained."
 }

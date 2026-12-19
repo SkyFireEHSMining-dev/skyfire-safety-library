@@ -38,7 +38,7 @@ function assessWBGT(value,unit,work,accl,clothes){
  if(unit!=="F"&&unit!=="C")throw RangeError("Choose an instrument temperature unit.");
  if(!Object.hasOwn(LIMITS,work))throw RangeError("Choose the correct physical workload.");
  if(accl!=="acclimatized"&&accl!=="unacclimatized")throw RangeError("Choose heat acclimatization.");
- if(!Object.hasOwn(CLOTHING,clothes))throw RangeError("Unlisted PPE has no approved factor in this table; seek site/IH review.");
+ if(!Object.hasOwn(CLOTHING,clothes))throw RangeError("Unlisted PPE has no approved factor in this table; seek site industrial hygiene (IH) review.");
  const measuredC=unit==="F"?fToC(value):value;
  const adjustmentC=CLOTHING[clothes], effectiveC=measuredC+adjustmentC, limitC=LIMITS[work][accl];
  // Absorb only floating-point conversion noise at the mathematical boundary.
@@ -70,11 +70,19 @@ function mode(which,focus){
  }
  if(focus)el(index?"heatTabIndex":"heatTabWbgt").focus();
 }
-function switchUnits(selectId,valueId){
- let prev=el(selectId).value;
- el(selectId).addEventListener("change",()=>{
-  const raw=el(valueId).value.trim(),next=el(selectId).value;
-  if(raw&&Number.isFinite(Number(raw))&&next!==prev)el(valueId).value=round(prev==="F"?fToC(Number(raw)):cToF(Number(raw)));
+function switchUnits(selectId,valueId,messageId){
+ const selector=el(selectId),input=el(valueId),message=el(messageId);
+ let prev=selector.value;
+ input.addEventListener("input",()=>{message.hidden=true;message.textContent="";});
+ selector.addEventListener("change",()=>{
+  const raw=input.value.trim(),next=selector.value;
+  if(next===prev)return;
+  if(raw&&Number.isFinite(Number(raw))){
+   const converted=round(prev==="F"?fToC(Number(raw)):cToF(Number(raw)));
+   input.value=converted;
+   message.hidden=false;
+   message.textContent="Converted "+raw+"°"+prev+" to "+converted+"°"+next+" (rounded to one decimal). Check against your reading.";
+  }else{message.hidden=true;message.textContent="";}
   prev=next;hide("heatIndexResult");hide("heatWbgtResult");
  });
 }
@@ -139,7 +147,11 @@ function initialize(){
  });
  el("heatIndexForm").addEventListener("submit",indexSubmit);
  el("heatWbgtForm").addEventListener("submit",wbgtSubmit);
- switchUnits("heatIndexUnit","heatAirTemperature");switchUnits("heatWbgtUnit","heatWbgtMeasured");
+ switchUnits("heatIndexUnit","heatAirTemperature","heatIndexConversion");
+ switchUnits("heatWbgtUnit","heatWbgtMeasured","heatWbgtConversion");
+ const workload=el("heatWbgtWorkload");
+ const describeWorkload=()=>{el("heatWorkloadDescription").textContent=workload.selectedOptions[0]?.dataset.description||"";};
+ workload.addEventListener("change",describeWorkload);describeWorkload();
  section.querySelectorAll("input, select").forEach(input=>{
   for(const eventName of ["input","change"])input.addEventListener(eventName,()=>{
    hide("heatIndexResult");hide("heatWbgtResult");error("heatIndexError","");error("heatWbgtError","");

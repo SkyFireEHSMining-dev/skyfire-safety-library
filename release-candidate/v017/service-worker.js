@@ -1,6 +1,6 @@
-const SHELL_CACHE_NAME = "skyfire-preview-v017-shell-v46";
+const SHELL_CACHE_NAME = "skyfire-preview-v017-shell-v47";
 const DATA_CACHE_NAME = "skyfire-preview-v017-regdata-v2";
-const CACHE_VERSION = "qa-v020-v46";
+const CACHE_VERSION = "qa-v020-v47";
 
 const SHELL_CACHE = [
   "./",

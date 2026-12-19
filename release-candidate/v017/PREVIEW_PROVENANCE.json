@@ -2,12 +2,12 @@
   "releaseCandidate": "SkyFire Safety v0.20",
   "status": "TEST ONLY — NOT PRODUCTION",
   "sourceBranch": "v0.20/occupational-heat-stress",
-  "sourceCommit": "55c16d992cddb8afa1be9a95c296ac86f14ecc9c",
+  "sourceCommit": "5f52ac317d565c1df9354a340e6c7fc39605a0d0",
   "qaStableHomeScreenPath": "/skyfire-safety-library/release-candidate/v017/",
   "offlineSources": "GPO eCFR Titles 29 and 30; see Data/ecfr-source-provenance-v18.json",
   "storageKeyNamespace": "skyfire_qa_v18_",
   "productionApp": "v0.19 Beta — released November 21, 2026 Pacific",
   "productionBaseline": "d1794bed908ff38a247496b53529d51b5d55b500",
-  "sourceCI": "47431063605",
-  "qaNotes": "QA-only preview; physical acceptance pending. Production root unchanged. Existing QA data/cache namespaces retained."
+  "sourceCI": "50522692503",
+  "qaNotes": "QA-only final usability refinement; targeted physical reacceptance pending. Production root unchanged. Existing QA data/cache namespaces retained."
 }

@@ -1116,7 +1116,8 @@ function removeBookmarkFromFolder(libraryKey, folderId, sectionNumber) {
 }
 
 function openAncestorsForElement(element) {
-  let current = element.parentElement;
+  // Expand the bookmarked section itself as well as the containing tree.
+  let current = element;
 
   while (current) {
     if (current.tagName && current.tagName.toLowerCase() === "details") {
@@ -1511,6 +1512,10 @@ async function loadLibraryXml(libraryKey) {
   } catch (error) {
     console.warn(`Could not fetch ${config.label} XML. Trying local cache.`, error);
     xmlText = loadXmlCache(config.cacheKey) || "";
+    // localStorage fallback has no verified dataset revision marker.
+    window.dispatchEvent(new CustomEvent("skyfire:cfr-data-status",{
+      detail:{title:libraryKey==="cfr"?30:29,sourceStatus:xmlText?"local-cache-unverified":"unavailable"}
+    }));
   }
 
   if (!xmlText) {

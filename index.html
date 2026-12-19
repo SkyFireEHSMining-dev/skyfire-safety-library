@@ -1005,8 +1005,9 @@
                 <input id="heatAirTemperature" type="number" step="any" inputmode="decimal" required placeholder="e.g., 100">
               </label>
               <label for="heatIndexUnit">Temperature unit
-                <select id="heatIndexUnit"><option value="F">°F (Fahrenheit)</option><option value="C">°C (Celsius)</option></select>
+                <select id="heatIndexUnit" aria-describedby="heatIndexConversion"><option value="F">°F (Fahrenheit)</option><option value="C">°C (Celsius)</option></select>
               </label>
+              <p id="heatIndexConversion" class="sf-heat-conversion" role="status" aria-live="polite" hidden></p>
               <label for="heatHumidity">Relative humidity (%)
                 <input id="heatHumidity" type="number" step="any" inputmode="decimal" min="0" max="100" required placeholder="e.g., 25">
               </label>
@@ -1049,15 +1050,17 @@
                 <input id="heatWbgtMeasured" type="number" step="any" inputmode="decimal" required placeholder="e.g., 26">
               </label>
               <label for="heatWbgtUnit">Instrument units
-                <select id="heatWbgtUnit"><option value="C">°C (Celsius)</option><option value="F">°F (Fahrenheit)</option></select>
+                <select id="heatWbgtUnit" aria-describedby="heatWbgtConversion"><option value="C">°C (Celsius)</option><option value="F">°F (Fahrenheit)</option></select>
               </label>
+              <p id="heatWbgtConversion" class="sf-heat-conversion" role="status" aria-live="polite" hidden></p>
               <label for="heatWbgtWorkload">Physical workload
-                <select id="heatWbgtWorkload">
-                  <option value="light">Light — minimal arm and leg work</option>
-                  <option value="moderate">Moderate — walking, mobile equipment</option>
-                  <option value="heavy">Heavy — sustained manual handling, drilling</option>
-                  <option value="veryHeavy">Very heavy — near-maximum effort</option>
+                <select id="heatWbgtWorkload" aria-describedby="heatWorkloadDescription">
+                  <option value="light" data-description="Minimal arm and leg work">Light</option>
+                  <option value="moderate" data-description="Walking, mobile equipment">Moderate</option>
+                  <option value="heavy" data-description="Sustained manual handling, drilling">Heavy</option>
+                  <option value="veryHeavy" data-description="Near-maximum effort">Very heavy</option>
                 </select>
+                <span id="heatWorkloadDescription" class="sf-heat-field-help">Minimal arm and leg work</span>
               </label>
               <label for="heatWbgtAcclimatization">Heat acclimatization
                 <select id="heatWbgtAcclimatization">
@@ -1073,11 +1076,11 @@
                   <option value="polyolefin">Polyolefin coveralls (+1°C)</option>
                   <option value="double">Double-layer cloth (+3°C)</option>
                   <option value="vapor">Limited-use vapor barrier (+11°C)</option>
-                  <option value="other">Other / unlisted PPE — site review needed</option>
+                  <option value="other">Other / unlisted PPE</option>
                 </select>
               </label>
             </div>
-            <p class="sf-heat-help">Source-backed clothing temperature adjustments are added to the measured WBGT. Unlisted PPE cannot be assigned a guessed factor.</p>
+            <p class="sf-heat-help">Source-backed clothing adjustments are added to measured WBGT. The +11°C factor applies to limited-use vapor barrier coveralls only. Unlisted PPE requires site review; no factor is guessed.</p>
             <button class="sf-heat-submit" type="submit">Assess Measured WBGT</button>
             <p id="heatWbgtError" class="sf-heat-error" role="alert" hidden></p>
             <div id="heatWbgtResult" class="sf-heat-result" role="status" aria-live="polite" hidden>

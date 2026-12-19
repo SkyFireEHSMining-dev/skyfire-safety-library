@@ -31,7 +31,11 @@
     const flag=source==="legacy-cache"?
       "WARNING: earlier cached dataset loaded; reconnect and refresh before relying on the listed snapshot date. ":
       source==="network-verified-source"?
-      "SkyFire bundled snapshot (downloaded online, available from offline cache); not live eCFR. ":
+      (online?"Verified SkyFire bundled snapshot (server or previously saved copy); not live eCFR. ":"Verified SkyFire bundled snapshot, previously loaded; not live eCFR. "):
+      source==="local-cache-unverified"?
+      "WARNING: locally saved dataset loaded; its revision is unconfirmed. Reconnect before relying on the listed snapshot date. ":
+      source==="unavailable"?
+      "Dataset unavailable; reconnect to load the bundled snapshot. ":
       source==="not-yet-loaded"?
       "Dataset not loaded yet; open the reader online before depending on offline access. ":
       "Dataset provenance cannot yet be confirmed. ";

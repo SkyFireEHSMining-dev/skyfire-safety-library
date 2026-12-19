@@ -20,6 +20,17 @@ async function checkCalculations(page){
   const band=await page.locator("#heatIndexBand").innerText();
   if(!value.startsWith("109."))throw Error("Heat index wrong: "+value);
   if(!band.includes("High"))throw Error("Incorrect NIOSH band: "+band);
+  // Unit conversion is visible, reversible for this reference value, and clears the stale result.
+  await page.locator("#heatIndexUnit").selectOption("C");
+  if(await page.locator("#heatAirTemperature").inputValue()!=="37.8")throw Error("Heat Index conversion incorrect");
+  if(!(await page.locator("#heatIndexConversion").innerText()).includes("100°F to 37.8°C"))throw Error("Conversion notice missing");
+  if(await page.locator("#heatIndexResult").isVisible())throw Error("Stale Heat Index result after unit switch");
+  await page.locator("#heatAirTemperature").fill("100");
+  if(await page.locator("#heatIndexConversion").isVisible())throw Error("Old conversion notice after manual edit");
+  await page.locator("#heatIndexUnit").selectOption("F");
+  await page.locator("#heatAirTemperature").fill("141");
+  await page.locator("#heatIndexForm button[type=submit]").click();
+  if(!await page.locator("#heatIndexError").isVisible()||await page.locator("#heatIndexResult").isVisible())throw Error("Heat Index guardrail bypassed");
   for(const [temp,rh,expected] of [["80","0",true],["79","100",false]]){
     await page.locator("#heatAirTemperature").fill(temp);
     await page.locator("#heatHumidity").fill(rh);
@@ -30,11 +41,22 @@ async function checkCalculations(page){
   if(!await page.locator("#heatWbgtPanel").isVisible())throw Error("WBGT tab hidden");
   await page.locator("#heatWbgtMeasured").fill("24");
   await page.locator("#heatWbgtWorkload").selectOption("heavy");
+  if(!(await page.locator("#heatWorkloadDescription").innerText()).includes("manual handling"))throw Error("Full selected workload description missing");
+  const fieldGeometry=await page.locator("#heatWbgtWorkload").evaluate(el=>{
+    const label=el.closest("label"),style=getComputedStyle(label);
+    return {fieldHeight:el.getBoundingClientRect().height,marginTop:parseFloat(style.marginTop),marginBottom:parseFloat(style.marginBottom),optionCount:el.options.length};
+  });
+  if(fieldGeometry.fieldHeight<44||fieldGeometry.marginTop>1||fieldGeometry.marginBottom>1||fieldGeometry.optionCount!==4)throw Error("Field layout or touch target regression: "+JSON.stringify(fieldGeometry));
   await page.locator("#heatWbgtClothing").selectOption("double");
   await page.locator("#heatWbgtForm button[type=submit]").click();
   const effective=await page.locator("#heatWbgtValue").innerText();
   if(effective!=="27.0°C")throw Error("WBGT/cloth error: "+effective);
   if(!(await page.locator("#heatWbgtGuidance").innerText()).includes("At or above"))throw Error("No action advice");
+  await page.locator("#heatWbgtUnit").selectOption("F");
+  if(await page.locator("#heatWbgtMeasured").inputValue()!=="75.2")throw Error("WBGT conversion incorrect");
+  if(!(await page.locator("#heatWbgtConversion").innerText()).includes("24°C to 75.2°F"))throw Error("WBGT conversion notice missing");
+  if(await page.locator("#heatWbgtResult").isVisible())throw Error("Stale WBGT result after conversion");
+  await page.locator("#heatWbgtUnit").selectOption("C");
   // Exact-boundary case originally misclassified after Fahrenheit conversion.
   await page.locator("#heatWbgtAcclimatization").selectOption("unacclimatized");
   await page.locator("#heatWbgtClothing").selectOption("polyolefin");
@@ -51,6 +73,8 @@ async function checkCalculations(page){
   await page.locator("#heatWbgtForm button[type=submit]").click();
   if(!await page.locator("#heatWbgtError").isVisible())throw Error("Unlisted PPE not blocked");
   if(await page.locator("#heatWbgtResult").isVisible())throw Error("Stale WBGT result still visible");
+  if(!(await page.locator("#heatWbgtError").innerText()).includes("industrial hygiene (IH)"))throw Error("Industrial hygiene wording missing");
+  if(await page.evaluate(()=>document.documentElement.scrollWidth>document.documentElement.clientWidth+3))throw Error("WBGT horizontal overflow detected");
   await page.locator("#heatTabIndex").click();
   if(!await page.locator("#heatIndexPanel").isVisible())throw Error("Heat Index tab hidden");
   const overflow=await page.evaluate(()=>document.documentElement.scrollWidth>document.documentElement.clientWidth+3);

@@ -52,3 +52,17 @@ No automatic start/stop or work-rest schedules, no diagnosis/medical profile, no
 ## Recovery and additional acceptance gate — December 4, 2026
 
 The November 22 automated PASS applies to the previously tested head only. Recovery identified a floating-point WBGT classification error at the exact clothing-adjusted threshold (71.6°F, heavy, unacclimatized, polyolefin) and an incorrect Heat Index approximation note when the NWS algorithm selection differed from ambient-temperature-only logic. The development correction adds full just-below/exact/just-above cases in both units and browser regression checks. The November 28 production branding commit `d1794bed908ff38a247496b53529d51b5d55b500` (Regulations Home Screen name and amber phoenix) is incorporated in the development branch, its assets included in the offline shell and the simulated upgrade baseline updated. Fresh CI and physical acceptance remain required; no production release authorized. A distinct QA repository path on the same GitHub Pages origin alone is not isolation: a QA preview must use a distinct origin or explicitly verified storage and cache namespace isolation before owner use.
+
+## December 19, 2026 — refinement and targeted reacceptance
+
+Owner-approved December refinement after physical iPhone stages 1–7 (see sprint #87). Tested functional cases passed on the previous QA build (including both heat modes online/offline, WBGT boundary, supported/unsupported clothing, saved bookmark and inspection state, CFR access, PDF viewer/return, and Back/Home). Owner clarified lateral rubber-band scrolling springs back; no persistent horizontal overflow was established. Historical individual pre-upgrade bookmark/inspection contents remain unverified on the physical device; the simulated upgrade is separate evidence.
+
+Changes in this package:
+- Open the bookmarked regulation itself and containing tree in one action.
+- Scope compact form spacing to the heat tool; keep touch targets and display selected workload descriptions outside the dropdown without truncation.
+- Explicit inline notice when units convert, including the existing one-decimal rounding; clear it on manual entry and invalidate stale results.
+- Expand industrial hygiene (IH) in unsupported-PPE refusal.
+- Distinguish a previously loaded bundled CFR snapshot, unverified local fallback, and unavailable data. No claim of live eCFR or an offline network fetch.
+- Bump shell-only caches for revised UI assets; preserve storage and regulatory cache namespaces. No numerical thresholds, source tables, or production metadata changed.
+
+Required before release: successful revised-build numerical/browser/upgrade CI, scoped QA publication and last targeted iPhone retest; physical iPad acceptance or explicit owner deferral; separate release authorization. Production v0.19 remains unchanged.

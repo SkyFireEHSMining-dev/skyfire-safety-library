@@ -5,7 +5,7 @@ const {chromium}=require("playwright");
 const fs=require("node:fs");
 const assert=require("node:assert/strict");
 const origin="http://127.0.0.1:8766/live/";
-const oldCache="skyfire-quality-cache-v43",newCache="skyfire-quality-cache-v44";
+const oldCache="skyfire-quality-cache-v43",newCache="skyfire-quality-cache-v45";
 (async()=>{
  const browser=await chromium.launch({headless:true,args:["--no-sandbox"]});
  const ctx=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,serviceWorkers:"allow"});
@@ -19,7 +19,7 @@ const oldCache="skyfire-quality-cache-v43",newCache="skyfire-quality-cache-v44";
   await page.evaluate(()=>navigator.serviceWorker.ready);
   await page.waitForFunction(()=>Boolean(navigator.serviceWorker.controller),null,{timeout:65000});
   await page.waitForFunction(c=>(caches.keys()).then(keys=>keys.includes(c)),oldCache,{timeout:90000});
-  const bookmarks=JSON.stringify([{id:"heat-migration",name:"Preserved bookmarks",items:[]}]);
+  const bookmarks=JSON.stringify([{id:"heat-migration",name:"Preserved bookmarks",items:[{sectionNumber:"5.30",heading:"§ 5.30 Fee calculation"}]}]);
   const inspection=JSON.stringify({test:"existing-inspection-state",signed:false});
   await page.evaluate(({bookmarks,inspection})=>{
     localStorage.setItem("skyfire_bookmarks_title30_v1",bookmarks);
@@ -65,7 +65,7 @@ const oldCache="skyfire-quality-cache-v43",newCache="skyfire-quality-cache-v44";
     const result=await Promise.all(assets.map(path=>caches.match(path,{ignoreSearch:true})));
     return result.every(r=>r?.ok);
   },null,{timeout:90000});
-  console.log("PASS v0.19 -> v0.20: v44 active, heat assets and legacy PDF cache, saved state intact");
+  console.log("PASS v0.19 -> v0.20: v45 active, heat assets and legacy PDF cache, saved state intact");
 
   await ctx.setOffline(true);
   const offline=await page.reload({waitUntil:"domcontentloaded",timeout:60000});
@@ -87,6 +87,23 @@ const oldCache="skyfire-quality-cache-v43",newCache="skyfire-quality-cache-v44";
     const res=await page.evaluate(async t=>{try{const r=await fetch("Data/ECFR-title"+t+".xml");return r.ok}catch(e){return false}},title);
     assert(res,"Cached CFR "+title+" unavailable after offline upgrade");
   }
+  // Exercise the actual saved bookmark after the offline upgrade.
+  await page.locator("#heatStressSection .skyfire-nav-home").click();
+  await page.locator("button.skyfire-hub-home-tile.regulatory-hub").click();
+  await page.locator("#regulatoryResourcesHubSection button.skyfire-hub-item").filter({hasText:"MSHA / 30 CFR"}).click();
+  await page.waitForFunction(()=>/Loaded|Showing/.test(document.getElementById("statusMessage")?.textContent||""),null,{timeout:90000});
+  const source=await page.locator("#cfrSourceStatus").textContent();
+  assert(source.includes("Offline")&&source.includes("previously loaded")&&!source.includes("over the network"),"Offline source wording incorrect: "+source);
+  const folder=page.locator("#bookmarkFolders details.bookmark-folder").filter({hasText:"Preserved bookmarks"});
+  // On phone layouts the library sidebar may be collapsed; opening the
+  // bookmark folder via the DOM still verifies the real button handler.
+  await folder.evaluate(el=>{el.open=true});
+  await folder.getByRole("button",{name:"Open",exact:true,includeHidden:true}).evaluate(el=>el.click());
+  await page.waitForFunction(()=>{
+    const el=document.querySelector('details[data-library="cfr"][data-section-number="5.30"]');
+    return el?.open&&el.classList.contains("highlighted-section")&&!!el.querySelector("p");
+  },null,{timeout:15000});
+  console.log("PASS offline saved bookmark opens its regulation and parent groups; offline provenance is explicit");
   const oldPdf=await page.evaluate(async()=>{
     const r=await fetch("docs/MSHA-form-5000-23.pdf");
     return r.ok && new TextDecoder().decode((await r.arrayBuffer()).slice(0,4))==="%PDF";
